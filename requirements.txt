@@ -1,0 +1,6 @@
+yandex-music
+customtkinter
+mutagen
+Pillow
+pystray
+requests
