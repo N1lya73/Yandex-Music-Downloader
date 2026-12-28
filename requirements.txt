@@ -1,6 +1,4 @@
 yandex-music
-customtkinter
+pywebview
 mutagen
-Pillow
-pystray
 requests

@@ -3,10 +3,16 @@
 
 a = Analysis(
     ['ya_server_download.py'],
-    pathex=[],
+    pathex=['.'],
     binaries=[],
-    datas=[('logo.png', '.'), ('app_icon.ico', '.')],
-    hiddenimports=[],
+    datas=[('logo.png', '.'), ('app_icon.ico', '.'), ('ui.html', '.')],
+    hiddenimports=[
+        'webview.platforms.winforms',
+        'webview.platforms.edgechromium',
+        'webview.platforms.win32',
+        'clr',
+        'pythonnet',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -26,7 +32,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,

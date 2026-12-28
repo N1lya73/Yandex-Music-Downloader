@@ -11,9 +11,22 @@ __pycache__/
 # Системные файлы
 .DS_Store
 
+# Сборка PyInstaller
+build/
+dist/
+
+# Пользовательские данные, логи и медиатека
+token.txt
+settings.json
+download.log
+My_Music_Library/
+
 # Файл с результатами
 yamusic_liked_tracks.txt
 
 # Настройки редактора
 .vscode/
 .idea/
+
+# Инструменты для библиотеки
+_library_tools/

@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yandex Music Downloader v2.0</title>
+<style>
+  :root {
+    --bg-base: #202020;
+    --bg-card: rgba(255, 255, 255, 0.045);
+    --bg-status: rgba(255, 255, 255, 0.035);
+    --bg-control: rgba(255, 255, 255, 0.055);
+    --bg-control-hover: rgba(255, 255, 255, 0.084);
+    --bg-control-active: rgba(255, 255, 255, 0.035);
+    --bg-flyout: #2C2C2C;
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-card: rgba(255, 255, 255, 0.06);
+    --border-top-bevel: rgba(255, 255, 255, 0.11);
+    --text-primary: #FFFFFF;
+    --text-body: #F3F3F3;
+    --text-secondary: #9E9E9E;
+    --text-disabled: rgba(255, 255, 255, 0.36);
+    --accent: #FFCC00;
+    --accent-hover: #FFD633;
+    --accent-active: #E0B400;
+    --on-accent: #141414;
+    --link: #FFD633;
+    --link-hover: #FFE266;
+    --success: #6CCB5F;
+    --error: #FF99A4;
+    --cancel-bg: rgba(255, 107, 107, 0.14);
+    --cancel-bg-hover: rgba(255, 107, 107, 0.22);
+    --cancel-border: rgba(255, 107, 107, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-base);
+    color: var(--text-body);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button, input {
+    font-family: inherit;
+    outline: none;
+  }
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-base);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  /* --- Windows 11 Native Titlebar (36px) --- */
+  .titlebar {
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-base);
+  }
+
+  .titlebar-drag {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-left: 14px;
+    min-width: 0;
+  }
+
+  .app-logo {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .app-title {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-body);
+    white-space: nowrap;
+  }
+
+  .app-version {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: #8A8A8A;
+    white-space: nowrap;
+  }
+
+  .win-controls {
+    display: flex;
+    align-items: stretch;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .win-btn {
+    width: 46px;
+    height: 36px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #EAEAEA;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: background-color 80ms linear, color 80ms linear;
+  }
+
+  .win-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .win-btn:active {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .win-btn.close:hover {
+    background: #C42B1C;
+    color: #FFFFFF;
+  }
+
+  .win-btn.close:active {
+    background: #B32719;
+    color: #FFFFFF;
+  }
+
+  /* --- Main Content --- */
+  .main-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 20px 18px 20px;
+  }
+
+  /* --- Block A: Direct Fields on #202020 --- */
+  .field-block + .field-block {
+    margin-top: 12px;
+  }
+
+  .field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .field-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .field-icon {
+    color: var(--text-secondary);
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-body);
+  }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    color: var(--link);
+    font-size: 12px;
+    font-weight: 400;
+    padding: 2px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 100ms ease, background-color 100ms ease;
+  }
+
+  .link-btn:hover:not(:disabled) {
+    color: var(--link-hover);
+    background: rgba(255, 255, 255, 0.04);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .link-btn:disabled {
+    color: var(--text-disabled);
+    cursor: default;
+    text-decoration: none;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .fluent-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    background: var(--bg-control);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.54);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    user-select: text;
+    transition: background-color 100ms ease, border-color 100ms ease, box-shadow 100ms ease;
+  }
+
+  .fluent-input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .fluent-input:hover:not(:disabled):not(:focus) {
+    background: var(--bg-control-hover);
+  }
+
+  .fluent-input:focus {
+    background: #1F1F1F;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-bottom-color: var(--accent);
+    box-shadow: inset 0 -1px 0 0 var(--accent);
+  }
+
+  .fluent-input:disabled {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.05);
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  .fluent-btn {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 4px;
+    background: var(--bg-control);
+    border: 1px solid var(--border-subtle);
+    border-top-color: var(--border-top-bevel);
+    color: var(--text-body);
+    font-size: 12.5px;
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: background-color 90ms ease, border-color 90ms ease, color 90ms ease;
+  }
+
+  .fluent-btn:hover:not(:disabled) {
+    background: var(--bg-control-hover);
+  }
+
+  .fluent-btn:active:not(:disabled) {
+    background: var(--bg-control-active);
+    border-top-color: var(--border-subtle);
+  }
+
+  .fluent-btn:disabled {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  .fluent-btn.toggle-vis {
+    min-width: 96px;
+  }
+
+  .fluent-btn.dir-btn {
+    padding: 0 12px;
+  }
+
+  /* --- Block B: SettingsCards Stack --- */
+  .section-heading {
+    margin-top: 16px;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-body);
+  }
+
+  .settings-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .settings-card {
+    min-height: 52px;
+    padding: 9px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .card-icon {
+    color: #B4B4B4;
+    flex-shrink: 0;
+  }
+
+  .card-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .card-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-body);
+  }
+
+  .card-desc {
+    margin-top: 1px;
+    font-size: 11.5px;
+    color: #8E8E8E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Segmented Thread Selector */
+  .thread-seg {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .thread-btn {
+    width: 28px;
+    height: 24px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: #A8A8A8;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+
+  .thread-btn:hover:not(.active):not(:disabled) {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-primary);
+  }
+
+  .thread-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .thread-btn:disabled {
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  .thread-btn.active:disabled {
+    background: rgba(255, 204, 0, 0.45);
+    color: rgba(20, 20, 20, 0.8);
+  }
+
+  /* Custom WinUI 3 ComboBox */
+  .combo-wrapper {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .combo-trigger {
+    width: 128px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 4px;
+    background: var(--bg-control);
+    border: 1px solid var(--border-subtle);
+    border-top-color: var(--border-top-bevel);
+    color: var(--text-body);
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 90ms ease, border-color 90ms ease;
+  }
+
+  .combo-trigger:hover:not(:disabled) {
+    background: var(--bg-control-hover);
+  }
+
+  .combo-trigger:active:not(:disabled) {
+    background: var(--bg-control-active);
+    border-top-color: var(--border-subtle);
+  }
+
+  .combo-trigger:disabled {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-disabled);
+    cursor: default;
+  }
+
+  .combo-chevron {
+    color: var(--text-secondary);
+    transition: transform 140ms ease;
+  }
+
+  .combo-wrapper.open .combo-chevron {
+    transform: rotate(180deg);
+  }
+
+  .combo-flyout {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    width: 136px;
+    z-index: 500;
+    background: var(--bg-flyout);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 6px;
+    padding: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+  }
+
+  .combo-wrapper.open .combo-flyout {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .combo-option {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    padding: 0 10px 0 14px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-body);
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    cursor: pointer;
+    transition: background-color 80ms ease;
+  }
+
+  .combo-option:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .combo-option.selected {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .combo-option.selected::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* WinUI 3 ToggleSwitch (40x20) */
+  .toggle-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .toggle-state-text {
+    font-size: 12px;
+    color: #A8A8A8;
+    min-width: 30px;
+    text-align: right;
+  }
+
+  .toggle-state-text.disabled {
+    color: var(--text-disabled);
+  }
+
+  .win-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .win-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .win-switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .win-switch-track::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #D0D0D0;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .win-switch:hover input:not(:checked):not(:disabled) + .win-switch-track {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .win-switch input:checked + .win-switch-track {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .win-switch:hover input:checked:not(:disabled) + .win-switch-track {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .win-switch input:checked + .win-switch-track::before {
+    transform: translateX(20px);
+    background: var(--on-accent);
+  }
+
+  .win-switch input:disabled + .win-switch-track {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* --- Block C: Progress & Primary CTA --- */
+  .footer-block {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+
+  .progress-panel {
+    background: var(--bg-status);
+    border: 1px solid var(--border-card);
+    border-radius: 6px;
+    padding: 11px 14px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .status-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-body);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-text.is-success {
+    color: var(--success);
+  }
+
+  .status-text.is-error {
+    color: var(--error);
+  }
+
+  .status-text.is-muted {
+    color: var(--text-secondary);
+  }
+
+  .progress-counter {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* WinUI 3 ProgressBar */
+  .win-progress {
+    position: relative;
+    height: 4px;
+    margin: 9px 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .win-progress-rail {
+    width: 100%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+  }
+
+  .win-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 3px;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 180ms ease-out;
+  }
+
+  .win-progress.indeterminate .win-progress-fill {
+    width: 34% !important;
+    transition: none;
+    animation: winui-indeterminate 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes winui-indeterminate {
+    0% {
+      left: -34%;
+    }
+    100% {
+      left: 100%;
+    }
+  }
+
+  .stats-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-weight: 600;
+    color: #E5E5E5;
+  }
+
+  .stat-value.is-success {
+    color: var(--success);
+  }
+
+  .stat-value.is-error {
+    color: var(--error);
+  }
+
+  /* Primary CTA Button */
+  .cta-btn {
+    margin-top: 10px;
+    width: 100%;
+    height: 38px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 204, 0, 0.2);
+    background: var(--accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: var(--on-accent);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background-color 90ms ease, border-color 90ms ease, color 90ms ease;
+  }
+
+  .cta-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .cta-btn:active:not(:disabled) {
+    background: var(--accent-active);
+    box-shadow: none;
+  }
+
+  .cta-btn.is-cancel {
+    background: var(--cancel-bg);
+    border: 1px solid var(--cancel-border);
+    box-shadow: none;
+    color: var(--error);
+  }
+
+  .cta-btn.is-cancel:hover:not(:disabled) {
+    background: var(--cancel-bg-hover);
+  }
+
+  .cta-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  /* --- InfoBadge (?) & Fluent Tooltip --- */
+  .info-badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    padding: 0;
+    line-height: 1;
+    transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+  }
+
+  .info-badge:hover,
+  .info-badge:focus-visible {
+    border-color: rgba(255, 204, 0, 0.55);
+    color: var(--accent);
+    background: rgba(255, 204, 0, 0.1);
+  }
+
+  #fluent-tooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    max-width: 280px;
+    background: var(--bg-flyout);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #E8E8E8;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    white-space: pre-line;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+  }
+
+  #fluent-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- WinUI 3 ContentDialog --- */
+  .dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease-out;
+  }
+
+  .dialog-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .dialog-card {
+    width: 356px;
+    background: var(--bg-flyout);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    transform: scale(0.96);
+    transition: transform 120ms ease-out;
+  }
+
+  .dialog-backdrop.visible .dialog-card {
+    transform: scale(1);
+  }
+
+  .dialog-body {
+    padding: 20px 22px 18px;
+  }
+
+  .dialog-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .dialog-text {
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 14px 22px;
+    background: rgba(0, 0, 0, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .dialog-actions .fluent-btn,
+  .dialog-actions .dialog-exit-btn {
+    width: 100%;
+    height: 32px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .dialog-exit-btn {
+    background: var(--cancel-bg);
+    border: 1px solid var(--cancel-border);
+    color: var(--error);
+    font-weight: 600;
+    transition: background-color 90ms ease;
+  }
+
+  .dialog-exit-btn:hover {
+    background: var(--cancel-bg-hover);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Windows 11 Native Titlebar (36px) -->
+  <header class="titlebar">
+    <div class="titlebar-drag pywebview-drag-region">
+      <img id="app-logo" class="app-logo" src="{{LOGO_DATA_URI}}" alt="" onerror="this.style.display='none'">
+      <span class="app-title">Yandex Music Downloader</span>
+      <span class="app-version">v2.0</span>
+    </div>
+    <div class="win-controls">
+      <button id="min-btn" class="win-btn" type="button" title="Свернуть" aria-label="Свернуть">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M0.5 5H9.5" stroke="currentColor" stroke-width="1"/>
+        </svg>
+      </button>
+      <button id="close-btn" class="win-btn close" type="button" title="Закрыть" aria-label="Закрыть">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M1 1L9 9M9 1L1 9" stroke="currentColor" stroke-width="1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Block A: Top Fields directly on #202020 -->
+    <section class="fields-section">
+      <!-- Token -->
+      <div class="field-block">
+        <div class="field-header">
+          <div class="field-title-group">
+            <svg class="field-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5.75" cy="8" r="2.75"/>
+              <path d="M8.5 8H14.5M12 8V10.5M14.2 8V10"/>
+            </svg>
+            <span class="field-label">Токен доступа</span>
+            <button class="info-badge" type="button" data-tooltip="token" aria-label="Подсказка про токен">?</button>
+          </div>
+          <button id="get-token-btn" class="link-btn" type="button">
+            <span>Получить токен</span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="input-row">
+          <input id="token-input" class="fluent-input" type="password" placeholder="Вставьте OAuth-токен Яндекс.Музыки" autocomplete="off" spellcheck="false">
+          <button id="paste-btn" class="fluent-btn" type="button" title="Вставить из буфера обмена">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="4" width="8" height="10" rx="1.5"/>
+              <path d="M6.5 4V3C6.5 2.45 6.95 2 7.5 2H10.5C11.05 2 11.5 2.45 11.5 3V4"/>
+              <path d="M3.5 6H3C2.45 6 2 6.45 2 7V13C2 13.55 2.45 14 3 14H4.5"/>
+            </svg>
+            <span>Вставить</span>
+          </button>
+          <button id="toggle-token-btn" class="fluent-btn toggle-vis" type="button" title="Показать или скрыть токен">
+            <svg id="eye-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1.5 8C2.9 5.2 5.3 3.7 8 3.7C10.7 3.7 13.1 5.2 14.5 8C13.1 10.8 10.7 12.3 8 12.3C5.3 12.3 2.9 10.8 1.5 8Z"/>
+              <circle cx="8" cy="8" r="2"/>
+            </svg>
+            <span id="toggle-token-label">Показать</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Output Folder -->
+      <div class="field-block">
+        <div class="field-header">
+          <div class="field-title-group">
+            <svg class="field-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4.5C2 3.67 2.67 3 3.5 3H6.2L7.7 4.5H12.5C13.33 4.5 14 5.17 14 6V11.5C14 12.33 13.33 13 12.5 13H3.5C2.67 13 2 12.33 2 11.5V4.5Z"/>
+            </svg>
+            <span class="field-label">Папка сохранения</span>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <input id="dir-input" class="fluent-input" type="text" placeholder="My_Music_Library" spellcheck="false">
+          <button id="browse-btn" class="fluent-btn dir-btn" type="button" title="Выбрать папку">Обзор</button>
+          <button id="open-dir-btn" class="fluent-btn dir-btn" type="button" title="Открыть папку в проводнике">Открыть</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block B: Параметры загрузки -->
+    <h2 class="section-heading">Параметры загрузки</h2>
+    <section class="settings-stack">
+      <!-- Card 1: Threads -->
+      <div class="settings-card">
+        <div class="card-left">
+          <svg class="card-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5"/>
+            <circle cx="5.5" cy="4.5" r="1.4" fill="#202020"/>
+            <circle cx="10.5" cy="8" r="1.4" fill="#202020"/>
+            <circle cx="6.5" cy="11.5" r="1.4" fill="#202020"/>
+          </svg>
+          <div class="card-text">
+            <div class="card-title-row">
+              <span class="card-title">Потоки</span>
+              <button class="info-badge" type="button" data-tooltip="threads" aria-label="Подсказка про потоки">?</button>
+            </div>
+            <span class="card-desc">Одновременная загрузка треков</span>
+          </div>
+        </div>
+        <div id="threads-seg" class="thread-seg" role="group" aria-label="Количество потоков">
+          <button class="thread-btn" type="button" data-threads="1">1</button>
+          <button class="thread-btn" type="button" data-threads="2">2</button>
+          <button class="thread-btn active" type="button" data-threads="3">3</button>
+          <button class="thread-btn" type="button" data-threads="4">4</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Lyrics ComboBox -->
+      <div class="settings-card">
+        <div class="card-left">
+          <svg class="card-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 2.5H10L12.5 5V13.5H3.5V2.5Z"/>
+            <path d="M9.5 2.5V5.5H12.5"/>
+            <path d="M5.5 8.5H10.5M5.5 11H8.5"/>
+          </svg>
+          <div class="card-text">
+            <div class="card-title-row">
+              <span class="card-title">Тексты песен</span>
+              <button class="info-badge" type="button" data-tooltip="lyrics" aria-label="Подсказка про тексты песен">?</button>
+            </div>
+            <span class="card-desc">Караоке LRC (Яндекс.Музыка + LRCLIB)</span>
+          </div>
+        </div>
+
+        <div id="lyrics-combo" class="combo-wrapper">
+          <button id="combo-trigger" class="combo-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span id="combo-label">В MP3</span>
+            <svg class="combo-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6L8 10L12 6"/>
+            </svg>
+          </button>
+          <div id="combo-flyout" class="combo-flyout" role="listbox" aria-label="Режим текстов песен">
+            <button class="combo-option" type="button" role="option" data-lyrics="off" aria-selected="false">Выкл</button>
+            <button class="combo-option selected" type="button" role="option" data-lyrics="mp3" aria-selected="true">В MP3</button>
+            <button class="combo-option" type="button" role="option" data-lyrics="mp3_lrc" aria-selected="false">MP3 + .lrc</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Covers ToggleSwitch -->
+      <div class="settings-card">
+        <div class="card-left">
+          <svg class="card-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>
+            <circle cx="5.8" cy="6" r="1"/>
+            <path d="M3 11.5L6.5 8.5L9 10.7L10.8 9L13.2 11.5"/>
+          </svg>
+          <div class="card-text">
+            <div class="card-title-row">
+              <span class="card-title">Вшивать обложки</span>
+            </div>
+            <span class="card-desc">1000×1000 в теги ID3v2.3</span>
+          </div>
+        </div>
+
+        <div class="toggle-group">
+          <span id="covers-state-text" class="toggle-state-text">Вкл</span>
+          <label class="win-switch" title="Вшивать обложки в MP3">
+            <input id="covers-toggle" type="checkbox" checked>
+            <span class="win-switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Block C: Progress & Primary CTA -->
+    <section class="footer-block">
+      <div class="progress-panel">
+        <div class="progress-top">
+          <span id="status-text" class="status-text">Готово к загрузке</span>
+          <span id="progress-counter" class="progress-counter">0 / 0</span>
+        </div>
+
+        <div id="win-progress" class="win-progress">
+          <div class="win-progress-rail"></div>
+          <div id="progress-fill" class="win-progress-fill"></div>
+        </div>
+
+        <div class="stats-line">
+          <span class="stat-item">Скачано: <span id="stat-downloaded" class="stat-value">0</span></span>
+          <span class="stat-item">Пропущено: <span id="stat-skipped" class="stat-value">0</span></span>
+          <span class="stat-item">Ошибок: <span id="stat-errors" class="stat-value">0</span></span>
+        </div>
+      </div>
+
+      <button id="cta-btn" class="cta-btn" type="button">
+        <span id="cta-icon"></span>
+        <span id="cta-label">Скачать медиатеку</span>
+      </button>
+    </section>
+  </main>
+</div>
+
+<div id="fluent-tooltip" role="tooltip"></div>
+
+<div id="exit-dialog" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="exit-dialog-title">
+  <div class="dialog-card">
+    <div class="dialog-body">
+      <h3 id="exit-dialog-title" class="dialog-title">Остановить загрузку?</h3>
+      <p class="dialog-text">Скачивание медиатеки ещё не завершено. Уже скачанные треки сохранятся, а текущий файл будет отменён.</p>
+    </div>
+    <div class="dialog-actions">
+      <button id="dialog-continue-btn" class="fluent-btn" type="button">Продолжить</button>
+      <button id="dialog-exit-btn" class="dialog-exit-btn" type="button">Выйти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOOLTIPS = {
+    token: "OAuth-токен нужен для доступа к вашему списку «Мне нравится». Нажмите «Получить токен», войдите в Яндекс и скопируйте ключ из адресной строки. Хранится только локально на вашем ПК.",
+    threads: "Сколько треков скачивается одновременно. 3–4 потока дают максимальную скорость, 1–2 — более спокойный режим при ограничениях сервера.",
+    lyrics: "Автопоиск синхронизированных текстов (караоке LRC) через Яндекс.Музыку и LRCLIB.\n• В MP3 — вшивается в файл (Oto Music, AIMP, Poweramp).\n• MP3 + .lrc — дополнительно создаёт .lrc рядом (Dopamine и любые плееры)."
+  };
+
+  const LYRICS_LABELS = {
+    off: "Выкл",
+    mp3: "В MP3",
+    mp3_lrc: "MP3 + .lrc"
+  };
+
+  const SVG_DOWNLOAD = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5V10.5M8 10.5L4.75 7.25M8 10.5L11.25 7.25M3 13.5H13"/></svg>';
+  const SVG_STOP = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>';
+  const SVG_EYE_OPEN = '<path d="M1.5 8C2.9 5.2 5.3 3.7 8 3.7C10.7 3.7 13.1 5.2 14.5 8C13.1 10.8 10.7 12.3 8 12.3C5.3 12.3 2.9 10.8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>';
+  const SVG_EYE_CLOSED = '<path d="M2.2 2.2L13.8 13.8M6.6 6.7C6.2 7 6 7.5 6 8C6 9.1 6.9 10 8 10C8.5 10 9 9.8 9.3 9.4M4.3 4.6C3.1 5.4 2.1 6.6 1.5 8C2.9 10.8 5.3 12.3 8 12.3C9.4 12.3 10.7 11.9 11.8 11.2M13.5 9.8C13.9 9.2 14.2 8.6 14.5 8C13.1 5.2 10.7 3.7 8 3.7C7.3 3.7 6.7 3.8 6.1 4"/>';
+
+  const state = {
+    initialized: false,
+    isDownloading: false,
+    tokenVisible: false,
+    threads: 3,
+    lyrics_mode: "mp3",
+    embed_covers: true,
+    comboOpen: false
+  };
+
+  const els = {
+    logo: document.getElementById("app-logo"),
+    minBtn: document.getElementById("min-btn"),
+    closeBtn: document.getElementById("close-btn"),
+    getTokenBtn: document.getElementById("get-token-btn"),
+    tokenInput: document.getElementById("token-input"),
+    pasteBtn: document.getElementById("paste-btn"),
+    toggleTokenBtn: document.getElementById("toggle-token-btn"),
+    toggleTokenLabel: document.getElementById("toggle-token-label"),
+    eyeIcon: document.getElementById("eye-icon"),
+    dirInput: document.getElementById("dir-input"),
+    browseBtn: document.getElementById("browse-btn"),
+    openDirBtn: document.getElementById("open-dir-btn"),
+    threadBtns: Array.from(document.querySelectorAll("[data-threads]")),
+    lyricsCombo: document.getElementById("lyrics-combo"),
+    comboTrigger: document.getElementById("combo-trigger"),
+    comboLabel: document.getElementById("combo-label"),
+    comboOptions: Array.from(document.querySelectorAll(".combo-option")),
+    coversToggle: document.getElementById("covers-toggle"),
+    coversStateText: document.getElementById("covers-state-text"),
+    statusText: document.getElementById("status-text"),
+    progressCounter: document.getElementById("progress-counter"),
+    winProgress: document.getElementById("win-progress"),
+    progressFill: document.getElementById("progress-fill"),
+    statDownloaded: document.getElementById("stat-downloaded"),
+    statSkipped: document.getElementById("stat-skipped"),
+    statErrors: document.getElementById("stat-errors"),
+    ctaBtn: document.getElementById("cta-btn"),
+    ctaIcon: document.getElementById("cta-icon"),
+    ctaLabel: document.getElementById("cta-label"),
+    tooltip: document.getElementById("fluent-tooltip"),
+    infoBadges: Array.from(document.querySelectorAll(".info-badge")),
+    exitDialog: document.getElementById("exit-dialog"),
+    dialogContinueBtn: document.getElementById("dialog-continue-btn"),
+    dialogExitBtn: document.getElementById("dialog-exit-btn")
+  };
+
+  function getApi() {
+    return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+  }
+
+  function setStatus(text, tone) {
+    els.statusText.textContent = text || "";
+    els.statusText.classList.remove("is-error", "is-success", "is-muted");
+    if (tone) {
+      els.statusText.classList.add("is-" + tone);
+    }
+  }
+
+  function setIndeterminate(enabled) {
+    els.winProgress.classList.toggle("indeterminate", Boolean(enabled));
+  }
+
+  function updateStats(stats, showPercent) {
+    const total = Number(stats.total || 0);
+    const processed = Number(stats.processed || 0);
+    const downloaded = Number(stats.downloaded || 0);
+    const skipped = Number(stats.skipped || 0);
+    const errors = Number(stats.errors || 0);
+
+    const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((processed / total) * 100))) : 0;
+    const widthPct = total > 0 ? Math.min(100, Math.max(0, (processed / total) * 100)) : 0;
+
+    if (showPercent || total > 0 || state.isDownloading) {
+      els.progressCounter.textContent = `${processed} / ${total} · ${pct}%`;
+    } else {
+      els.progressCounter.textContent = "0 / 0";
+    }
+
+    if (state.isDownloading && (total === 0 || processed === 0)) {
+      setIndeterminate(true);
+    } else {
+      setIndeterminate(false);
+      els.progressFill.style.width = `${widthPct}%`;
+    }
+
+    els.statDownloaded.textContent = String(downloaded);
+    els.statDownloaded.classList.toggle("is-success", downloaded > 0);
+
+    els.statSkipped.textContent = String(skipped);
+
+    els.statErrors.textContent = String(errors);
+    els.statErrors.classList.toggle("is-error", errors > 0);
+  }
+
+  function setThreads(val) {
+    const num = Math.min(4, Math.max(1, Number(val) || 3));
+    state.threads = num;
+    els.threadBtns.forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.threads) === num);
+    });
+  }
+
+  function setLyricsMode(mode) {
+    const valid = Object.prototype.hasOwnProperty.call(LYRICS_LABELS, mode) ? mode : "mp3";
+    state.lyrics_mode = valid;
+    els.comboLabel.textContent = LYRICS_LABELS[valid];
+    els.comboOptions.forEach((opt) => {
+      const isSelected = opt.dataset.lyrics === valid;
+      opt.classList.toggle("selected", isSelected);
+      opt.setAttribute("aria-selected", isSelected ? "true" : "false");
+    });
+  }
+
+  function updateCoversLabel() {
+    const checked = Boolean(els.coversToggle.checked);
+    state.embed_covers = checked;
+    els.coversStateText.textContent = checked ? "Вкл" : "Выкл";
+  }
+
+  function setComboOpen(open) {
+    if (open && state.isDownloading) return;
+    state.comboOpen = Boolean(open);
+    els.lyricsCombo.classList.toggle("open", state.comboOpen);
+    els.comboTrigger.setAttribute("aria-expanded", state.comboOpen ? "true" : "false");
+  }
+
+  function collectSettings() {
+    return {
+      output_dir: (els.dirInput.value || "").trim(),
+      threads: state.threads,
+      lyrics_mode: state.lyrics_mode,
+      embed_covers: Boolean(els.coversToggle.checked)
+    };
+  }
+
+  async function persistSettings() {
+    const api = getApi();
+    if (!api) return null;
+    try {
+      const normalized = await api.save_settings(collectSettings());
+      if (normalized && typeof normalized === "object") {
+        if (normalized.output_dir) {
+          els.dirInput.value = normalized.output_dir;
+        }
+        setThreads(normalized.threads);
+        setLyricsMode(normalized.lyrics_mode);
+        els.coversToggle.checked = Boolean(normalized.embed_covers);
+        updateCoversLabel();
+        return normalized;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function setDownloading(active) {
+    state.isDownloading = Boolean(active);
+    const locked = state.isDownloading;
+    if (locked) {
+      setComboOpen(false);
+    }
+
+    els.tokenInput.disabled = locked;
+    els.dirInput.disabled = locked;
+    els.getTokenBtn.disabled = locked;
+    els.pasteBtn.disabled = locked;
+    els.toggleTokenBtn.disabled = locked;
+    els.browseBtn.disabled = locked;
+    els.comboTrigger.disabled = locked;
+    els.coversToggle.disabled = locked;
+    els.coversStateText.classList.toggle("disabled", locked);
+    els.threadBtns.forEach((btn) => { btn.disabled = locked; });
+
+    // Keep open-dir-btn and titlebar window buttons active
+    els.openDirBtn.disabled = false;
+
+    els.ctaBtn.disabled = false;
+    els.ctaBtn.classList.toggle("is-cancel", locked);
+    els.ctaIcon.innerHTML = locked ? SVG_STOP : SVG_DOWNLOAD;
+    els.ctaLabel.textContent = locked ? "Отменить загрузку" : "Скачать медиатеку";
+  }
+
+  // --- Fluent Tooltip (?) ---
+  let tooltipTimer = null;
+
+  function showTooltip(badge) {
+    const key = badge.dataset.tooltip;
+    const text = TOOLTIPS[key];
+    if (!text) return;
+
+    els.tooltip.textContent = text;
+    els.tooltip.classList.remove("visible");
+
+    const badgeRect = badge.getBoundingClientRect();
+    const tipRect = els.tooltip.getBoundingClientRect();
+    const pad = 12;
+
+    let left = badgeRect.left + badgeRect.width / 2 - tipRect.width / 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+
+    let top = badgeRect.top - tipRect.height - 8;
+    if (top < 42) {
+      top = badgeRect.bottom + 8;
+    }
+    top = Math.max(42, Math.min(top, window.innerHeight - tipRect.height - pad));
+
+    els.tooltip.style.left = `${Math.round(left)}px`;
+    els.tooltip.style.top = `${Math.round(top)}px`;
+    els.tooltip.classList.add("visible");
+  }
+
+  function hideTooltip() {
+    if (tooltipTimer) {
+      clearTimeout(tooltipTimer);
+      tooltipTimer = null;
+    }
+    els.tooltip.classList.remove("visible");
+  }
+
+  els.infoBadges.forEach((badge) => {
+    badge.addEventListener("mouseenter", () => {
+      if (tooltipTimer) clearTimeout(tooltipTimer);
+      tooltipTimer = setTimeout(() => showTooltip(badge), 150);
+    });
+    badge.addEventListener("mouseleave", hideTooltip);
+    badge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showTooltip(badge);
+    });
+  });
+
+  window.addEventListener("blur", () => {
+    hideTooltip();
+    setComboOpen(false);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (state.comboOpen && !els.lyricsCombo.contains(e.target)) {
+      setComboOpen(false);
+    }
+    if (!e.target.classList || !e.target.classList.contains("info-badge")) {
+      hideTooltip();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      setComboOpen(false);
+      hideTooltip();
+      closeExitDialog();
+    }
+  });
+
+  function openExitDialog() {
+    hideTooltip();
+    setComboOpen(false);
+    els.exitDialog.classList.add("visible");
+    setTimeout(() => {
+      els.dialogContinueBtn.focus();
+    }, 10);
+  }
+
+  function closeExitDialog() {
+    els.exitDialog.classList.remove("visible");
+  }
+
+  els.exitDialog.addEventListener("click", (e) => {
+    if (e.target === els.exitDialog) {
+      closeExitDialog();
+    }
+  });
+
+  els.dialogContinueBtn.addEventListener("click", closeExitDialog);
+
+  els.dialogExitBtn.addEventListener("click", () => {
+    const api = getApi();
+    if (api) api.close_window(true);
+  });
+
+  // --- Controls Binding ---
+  els.ctaIcon.innerHTML = SVG_DOWNLOAD;
+
+  els.minBtn.addEventListener("click", () => {
+    hideTooltip();
+    setComboOpen(false);
+    const api = getApi();
+    if (api) api.minimize_window();
+  });
+
+  els.closeBtn.addEventListener("click", () => {
+    hideTooltip();
+    setComboOpen(false);
+    if (state.isDownloading) {
+      openExitDialog();
+      return;
+    }
+    const api = getApi();
+    if (api) api.close_window(true);
+  });
+
+  els.getTokenBtn.addEventListener("click", () => {
+    if (state.isDownloading) return;
+    const api = getApi();
+    if (api) api.open_oauth_url();
+  });
+
+  els.pasteBtn.addEventListener("click", async () => {
+    if (state.isDownloading) return;
+    const api = getApi();
+    if (!api) return;
+    const text = await api.paste_clipboard();
+    if (typeof text === "string" && text.length > 0) {
+      els.tokenInput.value = text.trim();
+    }
+  });
+
+  els.toggleTokenBtn.addEventListener("click", () => {
+    if (state.isDownloading) return;
+    state.tokenVisible = !state.tokenVisible;
+    els.tokenInput.type = state.tokenVisible ? "text" : "password";
+    els.eyeIcon.innerHTML = state.tokenVisible ? SVG_EYE_CLOSED : SVG_EYE_OPEN;
+    els.toggleTokenLabel.textContent = state.tokenVisible ? "Скрыть" : "Показать";
+  });
+
+  els.browseBtn.addEventListener("click", async () => {
+    if (state.isDownloading) return;
+    const api = getApi();
+    if (!api) return;
+    const selected = await api.browse_folder(els.dirInput.value);
+    if (selected) {
+      els.dirInput.value = selected;
+      await persistSettings();
+    }
+  });
+
+  els.openDirBtn.addEventListener("click", () => {
+    const api = getApi();
+    if (api) api.open_folder(els.dirInput.value);
+  });
+
+  els.dirInput.addEventListener("change", persistSettings);
+
+  els.coversToggle.addEventListener("change", () => {
+    updateCoversLabel();
+    persistSettings();
+  });
+
+  els.threadBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.isDownloading) return;
+      setThreads(Number(btn.dataset.threads));
+      persistSettings();
+    });
+  });
+
+  els.comboTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setComboOpen(!state.comboOpen);
+  });
+
+  els.comboOptions.forEach((opt) => {
+    opt.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.isDownloading) return;
+      setLyricsMode(opt.dataset.lyrics);
+      setComboOpen(false);
+      persistSettings();
+    });
+  });
+
+  els.ctaBtn.addEventListener("click", async () => {
+    const api = getApi();
+    if (!api) return;
+
+    if (state.isDownloading) {
+      els.ctaBtn.disabled = true;
+      els.ctaLabel.textContent = "Остановка...";
+      setStatus("Остановка загрузки...", "muted");
+      await api.cancel_download();
+      return;
+    }
+
+    const token = (els.tokenInput.value || "").trim();
+    if (!token) {
+      setStatus("Введите OAuth-токен", "error");
+      els.tokenInput.focus();
+      return;
+    }
+
+    const normalized = await persistSettings();
+    const settings = normalized || collectSettings();
+    if (settings.output_dir) {
+      els.dirInput.value = settings.output_dir;
+    }
+    setDownloading(true);
+    setStatus("Авторизация...", "");
+    updateStats({ total: 0, processed: 0, downloaded: 0, skipped: 0, errors: 0 }, true);
+
+    const started = await api.start_download(token, settings);
+    if (!started) {
+      setDownloading(false);
+      setIndeterminate(false);
+    }
+  });
+
+  // --- Python -> JS Bridge ---
+  window.appBridge = {
+    onStatus(message) {
+      setStatus(message, "");
+      if (state.isDownloading) {
+        setIndeterminate(true);
+      }
+    },
+    onProgress(payload) {
+      if (!payload) return;
+      setStatus(payload.display_name || "", "");
+      updateStats(payload.stats || {}, true);
+    },
+    onFinished(stats) {
+      const s = stats || {};
+      closeExitDialog();
+      setDownloading(false);
+      setIndeterminate(false);
+      updateStats(s, true);
+      if (s.cancelled) {
+        setStatus("Загрузка остановлена", "error");
+      } else if (Number(s.total) === 0) {
+        els.progressFill.style.width = "0%";
+        setStatus("Список любимых треков пуст", "muted");
+      } else {
+        els.progressFill.style.width = "100%";
+        setStatus("Коллекция собрана!", "success");
+      }
+    },
+    onError(message) {
+      closeExitDialog();
+      setDownloading(false);
+      setIndeterminate(false);
+      setStatus(message || "Ошибка токена или API (см. download.log)", "error");
+    },
+    onConfirmExit() {
+      openExitDialog();
+    }
+  };
+
+  async function initApp() {
+    if (state.initialized) return;
+    const api = getApi();
+    if (!api) return;
+    state.initialized = true;
+
+    try {
+      const initial = await api.get_initial_state();
+      if (!initial) return;
+      if (initial.logo_data_uri) {
+        els.logo.src = initial.logo_data_uri;
+        els.logo.style.display = "block";
+      } else if (!els.logo.getAttribute("src") || els.logo.getAttribute("src") === "{{LOGO_DATA_URI}}") {
+        els.logo.style.display = "none";
+      }
+      if (initial.token) {
+        els.tokenInput.value = initial.token;
+      }
+      const s = initial.settings || {};
+      els.dirInput.value = s.output_dir || "My_Music_Library";
+      setThreads(s.threads);
+      setLyricsMode(s.lyrics_mode);
+      els.coversToggle.checked = Boolean(s.embed_covers !== false);
+      updateCoversLabel();
+    } catch (_) {}
+  }
+
+  window.addEventListener("pywebviewready", initApp);
+  document.addEventListener("DOMContentLoaded", initApp);
+</script>
+</body>
+</html>
